@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>GlassLink</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              gray: {
+                750: '#2d3748',
+                850: '#1a202c',
+                950: '#0d1117', 
+              },
+              // Custom dark blues for the requested dark mode scheme
+              midnight: {
+                950: '#020617', // Deepest black-blue
+                900: '#0f172a', // Slate 900
+                800: '#1e293b', // Slate 800
+                700: '#334155', // Slate 700
+              }
+            }
+          }
+        }
+      }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      html {
+        scroll-behavior: smooth;
+      }
+      
+      body {
+        font-family: 'Inter', sans-serif;
+        background: #f0f9ff;
+        color: #1f2937;
+        overflow-x: hidden;
+        transition: background-color 0.5s cubic-bezier(0.4, 0, 0.2, 1), color 0.5s ease;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+      
+      /* Dark Mode Body Override - Deep Midnight Blue */
+      html.dark body {
+        background: #020617;
+        color: #e5e7eb;
+      }
+
+      /* Animated Background Mesh with Frosted Look */
+      .mesh-bg {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        /* Light blue-white gradient base - Frosted Glass */
+        background: 
+          radial-gradient(circle at 15% 15%, rgba(240, 249, 255, 1) 0%, transparent 55%),
+          radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 1) 0%, transparent 50%),
+          radial-gradient(circle at 85% 85%, rgba(224, 242, 254, 0.9) 0%, transparent 50%),
+          radial-gradient(circle at 15% 85%, rgba(236, 254, 255, 0.9) 0%, transparent 55%),
+          radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.7) 0%, transparent 50%);
+        z-index: -1;
+        transition: background 0.8s ease, opacity 0.5s ease;
+        /* Performance: Force GPU layer */
+        transform: translateZ(0);
+        will-change: transform;
+      }
+      
+      /* Noise texture overlay for frosted effect */
+      .mesh-bg::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='1'/%3E%3C/svg%3E");
+        opacity: 0.035;
+        mix-blend-mode: hard-light;
+        pointer-events: none;
+      }
+      
+      /* Dark Mode Gradient - Deep Black & Midnight Blue Variations */
+      html.dark .mesh-bg {
+        background-color: #020617;
+        background: 
+          radial-gradient(circle at 20% 10%, rgba(15, 23, 42, 1) 0%, transparent 60%), 
+          radial-gradient(circle at 90% 10%, rgba(2, 6, 23, 1) 0%, transparent 50%),
+          radial-gradient(circle at 100% 100%, rgba(30, 41, 59, 0.4) 0%, transparent 60%), 
+          radial-gradient(circle at 0% 100%, rgba(15, 23, 42, 0.8) 0%, transparent 50%),
+          radial-gradient(circle at 50% 50%, rgba(30, 58, 138, 0.05) 0%, transparent 40%);
+      }
+
+      /* Learning Mode - Golden White Gradient */
+      body.learning-mode .mesh-bg {
+        background: 
+          radial-gradient(circle at 15% 15%, rgba(255, 252, 240, 1) 0%, transparent 55%),
+          radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 1) 0%, transparent 50%),
+          radial-gradient(circle at 85% 85%, rgba(254, 249, 195, 0.8) 0%, transparent 50%),
+          radial-gradient(circle at 15% 85%, rgba(255, 251, 235, 0.9) 0%, transparent 55%),
+          radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.8) 0%, transparent 50%);
+      }
+      
+      /* Learning Mode Dark - Gold/Bronze Dark */
+      body.learning-mode.dark .mesh-bg {
+        background-color: #2a1b00;
+        background: 
+          radial-gradient(circle at 20% 10%, rgba(66, 32, 6, 1) 0%, transparent 60%), 
+          radial-gradient(circle at 90% 10%, rgba(40, 20, 0, 1) 0%, transparent 50%),
+          radial-gradient(circle at 100% 100%, rgba(120, 53, 15, 0.3) 0%, transparent 60%), 
+          radial-gradient(circle at 0% 100%, rgba(66, 32, 6, 0.8) 0%, transparent 50%),
+          radial-gradient(circle at 50% 50%, rgba(217, 119, 6, 0.1) 0%, transparent 40%);
+      }
+
+      /* Enhanced Glass Panel Base */
+      .glass-panel {
+        background: rgba(255, 255, 255, 0.65);
+        /* Slightly reduced blur for performance stability during scrolling */
+        backdrop-filter: blur(20px) saturate(140%);
+        -webkit-backdrop-filter: blur(20px) saturate(140%);
+        border: 1px solid rgba(255, 255, 255, 0.7);
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.05);
+        transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+        /* Performance: Isolate layer */
+        transform: translate3d(0,0,0);
+      }
+
+      /* Dark Mode Glass Panel - Tinted Midnight Blue */
+      html.dark .glass-panel {
+        background: rgba(15, 23, 42, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.6);
+      }
+
+      /* Interactive Glass Card (Lift effect) */
+      .glass-card {
+        transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), 
+                    box-shadow 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+                    background-color 0.4s ease,
+                    border-color 0.4s ease;
+      }
+
+      .glass-card:hover {
+        transform: translateY(-4px) translateZ(0);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+        background: rgba(255, 255, 255, 0.85);
+        border-color: rgba(255, 255, 255, 0.8);
+        z-index: 10;
+      }
+
+      html.dark .glass-card:hover {
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8);
+        background: rgba(30, 41, 59, 0.7);
+        border-color: rgba(255, 255, 255, 0.1);
+      }
+
+      /* Glass Input */
+      .glass-input {
+        background: rgba(255, 255, 255, 0.5);
+        border: 1px solid rgba(209, 213, 219, 0.4);
+        color: #1f2937;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      
+      html.dark .glass-input {
+        background: rgba(2, 6, 23, 0.4);
+        color: #f3f4f6;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      html.dark .glass-input::placeholder {
+        color: #64748b;
+      }
+
+      .glass-input:focus-within {
+        outline: none;
+        border-color: #3b82f6;
+        background: rgba(255, 255, 255, 0.95);
+        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+      }
+
+      html.dark .glass-input:focus-within {
+        background: rgba(15, 23, 42, 0.9);
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+      }
+
+      /* Scrollbar styles */
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent; 
+      }
+      ::-webkit-scrollbar-thumb {
+        background: rgba(156, 163, 175, 0.5); 
+        border-radius: 3px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: rgba(107, 114, 128, 0.8); 
+      }
+
+      /* Smooth Entry Animation */
+      .animate-enter {
+        animation: smoothEnter 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        opacity: 0;
+        transform: translateY(20px) scale(0.98);
+      }
+
+      @keyframes smoothEnter {
+        from {
+          opacity: 0;
+          transform: translateY(20px) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      .delay-100 { animation-delay: 100ms; }
+      .delay-200 { animation-delay: 200ms; }
+      .delay-300 { animation-delay: 300ms; }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "rxjs": "https://aistudiocdn.com/rxjs@^7.8.2?conditions=es2015",
+    "rxjs/operators": "https://aistudiocdn.com/rxjs@^7.8.2/operators?conditions=es2015",
+    "rxjs/ajax": "https://aistudiocdn.com/rxjs@^7.8.2/ajax?conditions=es2015",
+    "rxjs/webSocket": "https://aistudiocdn.com/rxjs@^7.8.2/webSocket?conditions=es2015",
+    "rxjs/testing": "https://aistudiocdn.com/rxjs@^7.8.2/testing?conditions=es2015",
+    "rxjs/fetch": "https://aistudiocdn.com/rxjs@^7.8.2/fetch?conditions=es2015",
+    "@angular/core": "https://next.esm.sh/@angular/core@^21.0.0?external=rxjs",
+    "@angular/forms": "https://next.esm.sh/@angular/forms@^21.0.0?external=rxjs",
+    "@angular/compiler": "https://next.esm.sh/@angular/compiler@^21.0.0?external=rxjs",
+    "@google/genai": "https://next.esm.sh/@google/genai@^1.30.0?external=rxjs",
+    "@angular/platform-browser": "https://next.esm.sh/@angular/platform-browser@^21.0.0?external=rxjs",
+    "@angular/common": "https://next.esm.sh/@angular/common@^21.0.0?external=rxjs"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body>
+    <div class="mesh-bg"></div>
+    <app-root></app-root>
+  </body>
+</html>
